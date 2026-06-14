@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamer Reactietest - Groep 7 Grid Edition</title>
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: #1f2833;
+            --neon-blue: #45f3ff;
+            --text-color: #c5c6c7;
+            
+            /* Status kleuren voor het raster */
+            --status-todo: #ff3366;    /* Neon rood: moet nog */
+            --status-done: #00ff66;    /* Neon groen: is geweest */
+            
+            /* Testvlak kleuren */
+            --ready-color: #ff0055;
+            --go-color: #00ff66;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Linkerkant: Game Zone */
+        .game-zone {
+            flex: 7;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        header h1 {
+            color: #fff;
+            font-size: 2.3rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        header p {
+            color: var(--neon-blue);
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .setup-screen {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .setup-screen h2 {
+            text-align: center;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        /* Het Namen Raster (Grid) */
+        .name-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .name-box {
+            background-color: var(--card-bg);
+            border: 2px solid var(--status-todo);
+            color: #fff;
+            padding: 15px 10px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 10px rgba(255, 51, 102, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 55px;
+        }
+
+        /* Hover effect voor actieve knoppen */
+        .name-box.todo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 51, 102, 0.4);
+            background-color: rgba(255, 51, 102, 0.1);
+        }
+
+        /* Geweest status (Groen) */
+        .name-box.done {
+            border-color: var(--status-done);
+            box-shadow: 0 0 10px rgba(0, 255, 102, 0.1);
+            opacity: 0.85;
+        }
+
+        /* Kleine subtiele indicatie bij de naam */
+        .name-box.done::after {
+            content: " ✓";
+            color: var(--status-done);
+            margin-left: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Het testvlak zelf (vult het hele linkerscherm) */
+        .test-area {
+            display: none;
+            flex-grow: 1;
+            border-radius: 15px;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.05s;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+            margin-top: 10px;
+        }
+
+        .test-area.waiting {
+            background-color: var(--ready-color);
+            box-shadow: 0 0 40px rgba(255, 0, 85, 0.5);
+        }
+
+        .test-area.go {
+            background-color: var(--go-color);
+            box-shadow: 0 0 40px rgba(0, 255, 102, 0.6);
+        }
+
+        .test-text {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+            text-align: center;
+        }
+
+        /* Rechterkant: Leaderboard */
+        .leaderboard-zone {
+            flex: 3;
+            background-color: var(--card-bg);
+            border-left: 3px solid var(--neon-blue);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -10px 0 20px rgba(0,0,0,0.3);
+        }
+
+        .leaderboard-zone h2 {
+            text-align: center;
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-bottom: 2px solid var(--neon-blue);
+            padding-bottom: 10px;
+            text-shadow: 0 0 5px var(--neon-blue);
+        }
+
+        .score-list {
+            list-style: none;
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 5px;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.05);
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            border-left: 4px solid transparent;
+        }
+
+        .score-item.top-0 { 
+            border-left-color: #ffd700; 
+            background: linear-gradient(90deg, rgba(255,215,0,0.15), transparent);
+            font-weight: bold;
+        }
+        .score-item.top-1 { 
+            border-left-color: #c0c0c0; 
+            background: linear-gradient(90deg, rgba(192,192,192,0.15), transparent);
+        }
+        .score-item.top-2 { 
+            border-left-color: #cd7f32; 
+            background: linear-gradient(90deg, rgba(205,127,50,0.15), transparent);
+        }
+
+        .score-name { color: #fff; }
+        .score-time { color: var(--neon-blue); font-weight: bold; }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--neon-blue); border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+    <div class="game-zone">
+        <header>
+            <h1>🎮 Gamer Reactietest 🎮</h1>
+            <p>Klik op je naam in het raster om de test te starten!</p>
+        </header>
+
+        <div id="setupScreen" class="setup-screen">
+            <h2>Kies een Gamer:</h2>
+            <div id="nameGrid" class="name-grid">
+                </div>
+        </div>
+
+        <div id="testArea" class="test-area" onclick="handleAreaClick()">
+            <div id="testText" class="test-text">Wacht...</div>
+        </div>
+    </div>
+
+    <div class="leaderboard-zone">
+        <h2>🏆 Klassement</h2>
+        <ul id="scoreList" class="score-list">
+            </ul>
+    </div>
+
+    <script>
+        // De complete namenlijst netjes op alfabetische volgorde
+        const leerlingen = [
+            "Benjamin", "Bram", "Charlotte", "Dean", "Elise", "Eva", "Feline", 
+            "Ingetje", "Joe", "Jullian", "Kai", "Lara", "Max", "Minke", 
+            "Noa", "Noor", "Noortje", "Sef", "Sem B", "Sem N", "Sofie", 
+            "Thomas", "Tijmen", "Valentijn", "Vallerie", "De Juf"
+        ];
+
+        // Status bijhouden per leerling (todo of done)
+        let studentStatus = {};
+        leerlingen.forEach(naam => {
+            studentStatus[naam] = "todo"; 
+        });
+
+        let currentGamer = "";
+        let startTime = 0;
+        let timeoutId = null;
+        let gameState = "idle"; 
+        let allScores = [];
+
+        const setupScreen = document.getElementById('setupScreen');
+        const nameGrid = document.getElementById('nameGrid');
+        const testArea = document.getElementById('testArea');
+        const testText = document.getElementById('testText');
+        const scoreList = document.getElementById('scoreList');
+
+        // Bouw het raster op bij het laden van de pagina
+        function buildGrid() {
+            nameGrid.innerHTML = "";
+            leerlingen.forEach(naam => {
+                const box = document.createElement('div');
+                box.innerText = naam === "De Juf" ? "De Juf 👩‍🏫" : naam;
+                
+                // Voeg de juiste klassen toe op basis van status
+                if (studentStatus[naam] === "todo") {
+                    box.className = "name-box todo";
+                    box.onclick = () => startTest(naam);
+                } else {
+                    box.className = "name-box done";
+                    // Als ze al geweest zijn, kun je eventueel nogmaals klikken om te verbeteren,
+                    // maar voor de rust in de klas staat het nu zo dat er niks gebeurt.
+                    box.onclick = () => startTest(naam); // Staat herkanst toe, her-kleurt groen
+                }
+                
+                nameGrid.appendChild(box);
+            });
+        }
+
+        function startTest(naam) {
+            currentGamer = naam;
+            setupScreen.style.display = 'none';
+            testArea.style.display = 'flex';
+            
+            triggerWaitingState();
+        }
+
+        function triggerWaitingState() {
+            gameState = "waiting";
+            testArea.className = "test-area waiting";
+            testText.innerHTML = `${currentGamer}<br><span style="font-size:2rem; font-weight:normal;">Wacht op GROEN...</span>`;
+            
+            // Random tijd tussen 1.5 en 4.5 seconden tegen valsspelen
+            const randomDelay = Math.random() * 3000 + 1500;
+            
+            timeoutId = setTimeout(() => {
+                triggerGoState();
+            }, randomDelay);
+        }
+
+        function triggerGoState() {
+            gameState = "go";
+            testArea.className = "test-area go";
+            testText.innerHTML = "💥 TIK NU! 💥";
+            startTime = performance.now();
+        }
+
+        function handleAreaClick() {
+            if (gameState === "waiting") {
+                clearTimeout(timeoutId);
+                gameState = "result";
+                testText.innerHTML = `❌ TE VROEG!<br><span style="font-size:1.5rem; font-weight:normal;">Tik om het opnieuw te proberen.</span>`;
+            } 
+            else if (gameState === "go") {
+                let endTime = performance.now();
+                let reactionTime = Math.round(endTime - startTime);
+                gameState = "result";
+                
+                testText.innerHTML = `⏱️ ${reactionTime} ms<br><span style="font-size:1.5rem; font-weight:normal;">Goed gedaan! Tik om terug te gaan.</span>`;
+                
+                // Zet status op 'done' en sla score op
+                studentStatus[currentGamer] = "done";
+                saveScore(currentGamer, reactionTime);
+            } 
+            else if (gameState === "result") {
+                testArea.style.display = 'none';
+                setupScreen.style.display = 'flex';
+                gameState = "idle";
+                // Bouw het raster opnieuw op zodat de kleur verandert
+                buildGrid();
+            }
+        }
+
+        function saveScore(name, time) {
+            allScores = allScores.filter(item => item.name !== name);
+            allScores.push({ name: name, time: time });
+            allScores.sort((a, b) => a.time - b.time);
+            updateLeaderboardDisplay();
+        }
+
+        function updateLeaderboardDisplay() {
+            scoreList.innerHTML = "";
+            allScores.forEach((score, index) => {
+                const li = document.createElement('li');
+                let topClass = index < 3 ? `top-${index}` : '';
+                li.className = `score-item ${topClass}`;
+                
+                let medal = "";
+                if(index === 0) medal = "🥇 ";
+                if(index === 1) medal = "🥈 ";
+                if(index === 2) medal = "🥉 ";
+
+                li.innerHTML = `
+                    <span class="score-name">${medal}${index + 1}. ${score.name}</span>
+                    <span class="score-time">${score.time} ms</span>
+                `;
+                scoreList.appendChild(li);
+            });
+        }
+
+        // Eerste keer het raster opbouwen
+        buildGrid();
+    </script>
+</body>
+</html>
